@@ -1,4 +1,4 @@
-# LMU 蜘蛛感应 2.0<br>LMU Spider Sense 2.0
+# LMU Spider Sense 2.0
 
 [GitHub](https://github.com/jeweled-lotus/LMU-Spider-Sense) · [Bilibili](https://space.bilibili.com/2736068) · [YouTube](https://www.youtube.com/@jeweled-lotus)
 
