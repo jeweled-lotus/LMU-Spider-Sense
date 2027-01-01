@@ -198,14 +198,19 @@ with patch("damage.garage",return_value=(None,None)), patch.object(api, "LMUInfo
             v.mElapsedTime+=.025
             frame=r.sample(t+8+step*.025)
         assert frame.finish_lap==5.4 and abs(frame.fuel_laps-4.2)<.001
-        assert frame.range_light=="fuel" and not frame.range_message and not frame.warnings
+        assert frame.range_light==frame.range_message=="fuel" and not frame.warnings
         assert abs(frame.finish_range.deficit-1.8)<.001
-        assert abs(frame.finish_range.deficit-1.8)<.001
+        i.mGamePhase=4
+        v.mElapsedTime+=.025
+        assert r.sample(t+9.28).range_message=="fuel"
     print("PASS grid 5.4 vs loaded fuel 4.2 with 9 laps VE, shared lamp and shortfall of 1.8 laps")
     i.mGamePhase=5
     i.mEndET=i.mCurrentET+599
     i.mMaxLaps=2147483647
     s.mControl=0
+    with patch.object(r.damage,"sample",rate_sample):
+        v.mElapsedTime+=.025
+        assert not r.sample(t+9.29).range_message
     v.mFuel=2
     v.mVirtualEnergy=.03
     with patch.object(r.damage,"sample",rate_sample):
@@ -223,7 +228,7 @@ with patch("damage.garage",return_value=(None,None)), patch.object(api, "LMUInfo
             frame=r.sample(t+11+step*.025)
         assert r.notice.long and not frame.range_light and not frame.range_message
         assert not set(("Low fuel","Low energy")).intersection(frame.warnings)
-    print("PASS race starts with low levels, icons only, long-race silence")
+    print("PASS shortfall through countdown, icons only at green, long-race silence")
     r.close()
     print(
         "PASS native structures, 321 frames, 6s unfiltered traces, time, speed, session, stale/menu/garage/pause/AI, resume"

@@ -366,8 +366,16 @@ def mirror_opening(w,h,inset=1):
     return glass
 
 
+GRID_WARNINGS = {
+    "fuel": (("pump",), "预计燃油不足", "Not enough fuel"),
+    "energy": (("bolt",), "预计能量不足", "Not enough energy"),
+    "both": (("pump","bolt"), "预计油电不足", "Not enough fuel & energy"),
+}
+
+
 class Panel:
-    def __init__(self, p, key, d, opacity=140, layout='A', single=False, joined=True, canvas_width=None, glass_style="square", poses=None,slide=None):
+    def __init__(self, p, key, d, opacity=140, layout='A', single=False, joined=True, canvas_width=None, glass_style="square", poses=None,slide=None,language="en"):
+        self.language=language
         self.slide=slide
         self.glass_style=glass_style
         self.p = p
@@ -1103,6 +1111,20 @@ class Panel:
             self.rect(x+w*delta_extent(sec)-1,top,2,DELTA_HEIGHT,"#990e1223")
         self.p.restore()
 
+    def grid_warning(self,code):
+        icons,zh,en=GRID_WARNINGS[code]
+        chinese=self.language=="zh"
+        label=zh if chinese else en
+        size=32 if chinese else 34
+        width=face(size,chinese)[1].horizontalAdvance(label)
+        span=len(icons)*38+width+54
+        x=(self.w-span)/2
+        y=self.h-44
+        self.surface(x,y-29,span,58,214,16)
+        for j,icon in enumerate(icons):
+            self.icon(icon,x+36+j*38,y,1,"#ff5960")
+        self.text(x+30+len(icons)*38,y,label,size,WHITE)
+
     def clock(self,d):
         if self.mirror:
             self.h=GLASS[3]
@@ -1140,6 +1162,8 @@ class Panel:
 
         if self.mirror:
             p.restore()
+            if d.range_message in GRID_WARNINGS:
+                self.grid_warning(d.range_message)
         # The large readouts align at the top. Reference laps share a
         # decimal column even when one crosses ten minutes.
         top,middle,bottom=42,130,180

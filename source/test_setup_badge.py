@@ -106,3 +106,22 @@ for width,height in ((1920,1080),(2560,1440),(3840,2160),(3440,1440)):
         basic=False
         assert find_setup(area) is None
 print("PASS Virtual Energy alignment, repeat reads, slider clearance and Basic-only gate at four resolutions")
+
+with patch("setup_badge.find_setup",return_value=2615) as locate, \
+        patch("setup_badge.setup_from_watch",side_effect=[None,8.1]) as fetch:
+    area=(0,0,3840,2160)
+    badge.sync(area,None,"zh",2.)
+    badge.pending.result(timeout=2)
+    badge.sync(area,None,"zh",2.3)
+    assert not badge.isVisible()
+    badge.sync(area,None,"zh",3.3)
+    badge.pending.result(timeout=2)
+    badge.sync(area,None,"zh",3.6)
+    assert badge.isVisible() and badge.label=="8.1 LAPS"
+    badge.sync(area,5.4,"zh",3.9)
+    assert badge.worker is None and badge.label=="5.4 LAPS"
+    locate.return_value=None
+    badge.sync(area,None,"zh",4.2)
+    assert not badge.isVisible() and badge.fallback is None
+    assert fetch.call_count==2
+print("PASS asynchronous fallback, retry, native handover and cleanup on tab exit")

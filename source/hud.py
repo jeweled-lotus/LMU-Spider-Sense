@@ -126,6 +126,7 @@ class Overlay(QWidget):
         ):
             self.setAttribute(attr)
         self.glass_style = "square"
+        self.language = "en"
         self.key = key
         self.motion = RankMotion() if key=="standings" else None
         self.reveal = Reveal() if key=="clock" else None
@@ -165,7 +166,7 @@ class Overlay(QWidget):
             slide=None
             if self.reveal:
                 slide=(self.reveal.amount(now),self.reveal.value,False)
-            Panel(p,self.key,self.frame,self.opacity,self.variant,self.single,self.joined,width,self.glass_style,poses,slide)
+            Panel(p,self.key,self.frame,self.opacity,self.variant,self.single,self.joined,width,self.glass_style,poses,slide,self.language)
             # Only animated overlays need extra frames. Use elapsed time, not
             # frame counts, and skip missed deadlines rather than catch up.
             if (self.motion and self.motion.start) or (self.reveal and self.reveal.moving(now)):
@@ -379,8 +380,10 @@ class App(Positioning):
 
     def refresh(self, frame, status, hwnd, ms):
         self.game_window=hwnd if self.locked.isChecked() else None
-        laps=getattr(self.reader,"setup_laps",None) if self.badge.isChecked() and status=="等待驾驶" and hwnd else None
-        self.setup.sync(viewport(hwnd) if laps else None,laps,self.lang,time.monotonic())
+        setup = (self.badge.isChecked() and hwnd and status in ("等待驾驶","等待 LMU")
+                 and not getattr(self.reader,"on_track",False))
+        self.setup.sync(viewport(hwnd) if setup else None, getattr(self.reader,"setup_laps",None),
+                        self.lang,time.monotonic())
         if self.status != status:
             self.status = status
             self.translate_status()
@@ -428,6 +431,7 @@ class App(Positioning):
                         continue
                     win.dash_key=signature
                 win.frame = frame
+                win.language = self.lang
                 win.opacity = 140
                 if not win.isVisible():
                     win.show()
@@ -503,7 +507,7 @@ class App(Positioning):
                 return self.refresh(self.demo, "示例预览", None, 100)
             self.hide_at = 0
         if self.reader is None:
-            return self.refresh(None, "等待 LMU", None, 500)
+            return self.refresh(None, "等待 LMU", hwnd if active else None, 500)
         frame = self.reader.sample(now)
         if not active:
             return self.refresh(None, "切出待机", None, 180)
@@ -541,14 +545,24 @@ def check_build():
 
 
 def main():
+    if sys.argv[1:] == ["--export-source"]:
+        bundled = Path(__file__).with_name("source.zip")
+        if not bundled.is_file():
+            return 2
+        try:
+            with Path("LMU-Spider-Sense-source.zip").open("xb") as out:
+                out.write(bundled.read_bytes())
+        except OSError:
+            return 1
+        return 0
+    if "--self-check" in sys.argv:
+        return check_build()
     ROOT.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         handlers=[RotatingFileHandler(ROOT / "hud.log", maxBytes=120000, backupCount=1, encoding="utf8")],
         level=logging.WARNING,
     )
     sys.excepthook = lambda *exc: logging.error("GUI", exc_info=exc)
-    if "--self-check" in sys.argv:
-        return check_build()
     C.set_last_error(0)
     handle = k.CreateEventW(None, False, False, "Local\\LMU_SpiderSense_2")
     if not handle:

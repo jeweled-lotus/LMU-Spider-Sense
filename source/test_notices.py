@@ -50,3 +50,16 @@ for zoom in (.5,2/3,1):
             assert any(image.pixelColor(i,j).name()==ink for i in range(round(1180*zoom),round(1350*zoom))
                        for j in range(round((center-18)*zoom),round((center+18)*zoom)))
 print("PASS white by default, only LAST and BEST highlight, live timer unobstructed at three scales")
+
+for scale in (.5,2/3,1):
+    base=draw(scale)
+    for code in ("fuel","energy","both"):
+        alert=draw(scale,replace(d,range_message=code))
+        gutter=round(400*scale)
+        edge=alert.width()-gutter
+        assert alert!=base
+        assert alert.copy(0,0,gutter,base.height())==base.copy(0,0,gutter,base.height())
+        assert alert.copy(edge,0,gutter,base.height())==base.copy(edge,0,gutter,base.height())
+        assert alert.copy(0,0,alert.width(),round(140*scale))==base.copy(0,0,base.width(),round(140*scale))
+    assert draw(scale,replace(d,range_light="both"))==base
+print("PASS grid alerts clear timers, view and delta, icons alone never draw a message")

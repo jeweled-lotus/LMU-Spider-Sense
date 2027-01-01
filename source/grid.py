@@ -1,6 +1,7 @@
 # GPL-3.0-or-later
 """Race distance inputs available before the green flag."""
 from http.client import HTTPConnection, HTTPException
+from statistics import median
 import json
 import math
 import time
@@ -20,6 +21,18 @@ def garage_race(info,car):
             and not car.mFinishStatus and getattr(car,"mIsPlayer",True))
 
 
+def garage_player(h, info, current):
+    """Scoring can arrive before the clock starts and the adapter syncs its player."""
+    if (current.mIsPlayer or info.mInRealtime or info.mSession < 10
+            or info.mGamePhase not in (0,1,2,3,4,9)):
+        return current
+    for n in range(min(info.mNumVehicles, 104)):
+        row = h.lmuScorVeh(n)
+        if row.mIsPlayer:
+            return row
+    return current
+
+
 def race_limits(data, track, length, session):
     # A previous qualifying session can still be visible during a transition.
     if (data.get("session") != f"RACE{session-9}" or data.get("trackName") != track
@@ -33,17 +46,23 @@ def race_limits(data, track, length, session):
     return (seconds, laps) if seconds or laps else None
 
 
-def fetch_limits(track, length, session):
+def watch_data(resource, size=262144):
     conn = HTTPConnection("127.0.0.1", 6397, timeout=.45)
     try:
-        conn.request("GET", "/rest/watch/sessionInfo")
+        conn.request("GET", "/rest/watch/" + resource)
         resp = conn.getresponse()
         if resp.status == 200:
-            return race_limits(json.loads(resp.read(262144)),track,length,session)
+            return json.loads(resp.read(size))
     except (OSError, HTTPException, ValueError, TypeError, AttributeError, ArithmeticError):
         pass
     finally:
         conn.close()
+
+
+def fetch_limits(track, length, session):
+    data = watch_data("sessionInfo")
+    if isinstance(data,dict):
+        return race_limits(data,track,length,session)
 
 
 def qualifying_pace(track, length, driver, vehicle, directory=None):
@@ -78,8 +97,51 @@ def qualifying_pace(track, length, driver, vehicle, directory=None):
 
 def usable_pace(seconds, length):
     # Reject uninitialised estimates and stationary/formation-lap timings.
-    return (seconds is not None and 0 < seconds < 6000 and math.isfinite(seconds)
+    return (type(seconds) in (int,float) and 0 < seconds < 6000 and math.isfinite(seconds)
             and (length <= 0 or 30 <= length*3.6/seconds <= 350))
+
+
+def projected_laps(duration, limit, pace):
+    if pace and 1 < duration < 3600000:
+        projection = duration / pace
+        if not limit or projection < limit:
+            return math.floor(projection*10 + .5 + 1e-9)/10
+    return limit or None
+
+
+def setup_from_watch():
+    """Cold garage fallback, called off the UI thread only on the Basic setup tab."""
+    info = watch_data("sessionInfo")
+    if not isinstance(info,dict) or info.get("gamePhase") not in (0,1,2,3,4,9):
+        return None
+    session = info.get("session")
+    track, length = info.get("trackName"), info.get("lapDistance")
+    if (session not in ("RACE1","RACE2","RACE3","RACE4") or not track
+            or type(length) not in (float,int) or not 0 < length < 1000000):
+        return None
+    limits = race_limits(info,track,length,9+int(session[-1]))
+    if not limits:
+        return None
+    duration, limit = limits
+    if not duration:
+        return limit
+    rows = watch_data("standings",2097152)
+    if not isinstance(rows,list):
+        return None
+    rows = [r for r in rows if isinstance(r,dict)]
+    player = next((r for r in rows if r.get("player") is True),None)
+    if (not player or player.get("lapsCompleted") != 0
+            or player.get("finishStatus") != "FSTAT_NONE"):
+        return None
+    qual = qualifying_pace(track,length,player.get("driverName"),player.get("vehicleName"))
+    pace = next((p for p in (qual,player.get("bestLapTime"),player.get("estimatedLapTime"))
+                 if usable_pace(p,length)),None)
+    if not pace and player.get("carClass"):
+        peers = [r["estimatedLapTime"] for r in rows if r.get("carClass")==player["carClass"]
+                 and usable_pace(r.get("estimatedLapTime"),length)]
+        if peers:
+            pace = median(peers)
+    return projected_laps(duration,limit,pace) if pace else None
 
 
 class GridPlan:

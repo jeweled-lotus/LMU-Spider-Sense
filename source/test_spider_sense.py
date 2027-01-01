@@ -38,7 +38,7 @@ with TemporaryDirectory() as tmp, patch.object(hud.psutil,"process_iter",return_
             assert a.language.text()=="English/中文" and a.sense.text()=="蜘蛛感应"
         assert a.lang==lang
         assert a.heading.text()==a.about.title.text()==("蜘蛛感应" if lang=="zh" else "Spider Sense")
-        assert "2.0.0" in a.about.subtitle.text() and "2.0" not in a.tray.toolTip()
+        assert "2.0.1" in a.about.subtitle.text() and "2.0" not in a.tray.toolTip()
         assert not any("2.0" in action.text() for action in a.menu.actions())
         assert a.about.windowTitle().startswith("关于" if lang=="zh" else "About")
         assert badge_text(5.4,lang)=="5.4 LAPS" and badge_text(1,lang)=="1 LAP"

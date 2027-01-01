@@ -4,6 +4,8 @@ from PySide6.QtGui import QDesktopServices,QPainter,QPainterPath,QPen,QColor
 from PySide6.QtCore import QUrl,Qt
 from spider_icon import NAVY,RED
 
+VERSION = "2.0.1"
+
 LINKS=(
     ("GitHub    /    jeweled-lotus","https://github.com/jeweled-lotus"),
     ("Bilibili    /    2736068","https://space.bilibili.com/2736068"),
@@ -98,7 +100,7 @@ class About(QDialog):
     def set_language(self,zh):
         self.setWindowTitle("关于 蜘蛛感应" if zh else "About Spider Sense")
         self.title.setText("蜘蛛感应" if zh else "Spider Sense")
-        self.subtitle.setText("Le Mans Ultimate"+"    /    2.0.0")
+        self.subtitle.setText(f"Le Mans Ultimate    /    {VERSION}")
         self.credit.setText("基于 TinyPedal 开发" if zh else "Built on TinyPedal")
         self.thanks.setText("感谢 Xiang (S.Victor) 和所有 TinyPedal 贡献者，\n也谢谢 GPT6.3Astra 的帮助。\n是你们让这个想法成为可能。"
                             if zh else "Thank you to Xiang (S.Victor), all the TinyPedal\ncontributors, and GPT6.3Astra\nfor making this idea possible.")

@@ -10,7 +10,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("LMU Spider Sense Setup")]
 [assembly: AssemblyProduct("LMU Spider Sense")]
 [assembly: AssemblyDescription("Le Mans Ultimate overlay based on TinyPedal")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.0.1.0")]
 class Setup {
     static string T(string zh,string en) {
         return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="zh"?zh:en;
@@ -110,7 +110,7 @@ class Setup {
             }finally{Directory.Delete(tmp,true);}
         }
         bool quiet=args.Contains("/quiet");
-        if(!quiet&&!Yes(T("为当前用户安装 LMU 蜘蛛感应 2.0？\n\n"+Root+"\n\n基于 TinyPedal  ·  GPL v3 或更高版本\n附源代码和许可证，将添加开始菜单和桌面快捷方式。","Install LMU Spider Sense for this account?\n\n"+Root+"\n\nBased on TinyPedal  ·  GPL v3 or later\nIncludes source and license notices. Adds Start menu and desktop shortcuts."))) return 0;
+        if(!quiet&&!Yes(T("为当前用户安装 LMU 蜘蛛感应 2.0.1？\n\n"+Root+"\n\n基于 TinyPedal  ·  GPL v3 或更高版本\n附源代码和许可证，将添加开始菜单和桌面快捷方式。","Install LMU Spider Sense 2.0.1 for this account?\n\n"+Root+"\n\nBased on TinyPedal  ·  GPL v3 or later\nIncludes source and license notices. Adds Start menu and desktop shortcuts."))) return 0;
         CheckClosed();CheckPath(Root);
         if(Directory.Exists(Root))throw new IOException(T("安装目录已存在，请先在 Windows 设置中卸载旧版本。将保留你的设置。","Installation folder already exists. Uninstall the previous version in Windows Settings first. Your HUD settings will be kept."));
         string staging=Root+"-"+Guid.NewGuid().ToString("N");
@@ -119,7 +119,7 @@ class Setup {
         finally {if(Directory.Exists(staging))Directory.Delete(staging,true);}
         using(var key=Registry.CurrentUser.CreateSubKey(Reg)) {
             key.SetValue("DisplayName",T("LMU 蜘蛛感应",Name)); key.SetValue("DisplayIcon",App);
-            key.SetValue("DisplayVersion","2.0.0"); key.SetValue("InstallLocation",Root);
+            key.SetValue("DisplayVersion","2.0.1"); key.SetValue("InstallLocation",Root);
             key.SetValue("UninstallString",Quote(Path.Combine(Root,"Uninstall.exe")));
             key.SetValue("NoModify",1); key.SetValue("NoRepair",1);
         }

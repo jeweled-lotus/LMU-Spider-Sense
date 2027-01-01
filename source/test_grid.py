@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from grid import GridPlan, qualifying_pace, race_limits
+from grid import GridPlan, qualifying_pace, race_limits, setup_from_watch
 from telemetry import LapCounter
 
 track = "Autodromo Nazionale Monza"
@@ -74,3 +74,27 @@ assert calc(h=NS(lmuScorVeh=others.__getitem__))==(0,7.5)
 assert calc(((900,0),111.5983))==(0,8.1)
 assert calc(((900,0),0))==(0,None)
 print("PASS lap-only, combined cap, missing timer, invalid pace, same-class fallback and no fabricated lap")
+
+# Before the first drive the matching telemetry array can be entirely absent.
+event = dict(payload,gamePhase=9,inRealtime=False)
+player = dict(player=True,carClass="GT3",lapsCompleted=0,finishStatus="FSTAT_NONE",
+              bestLapTime=-1,estimatedLapTime=111.68)
+def setup(data=event,rows=None):
+    with patch("grid.watch_data",side_effect=[data,rows]),patch("grid.qualifying_pace",return_value=None):
+        return setup_from_watch()
+
+assert setup(rows=[player])==8.1
+assert setup(dict(event,maxTime=600),[player])==5.4
+assert setup(dict(event,maxTime=0,maximumLaps=7))==7
+assert setup(dict(event,session="QUALIFY1"),[player]) is None
+assert setup(dict(event,gamePhase=5),[player]) is None
+assert setup(dict(event,maxTime=0),[player]) is None
+assert setup(rows=[dict(player,lapsCompleted=1)]) is None
+assert setup(rows=[dict(player,player=False)]) is None
+assert setup(rows=[dict(player,estimatedLapTime=0)]) is None
+assert setup(rows=[dict(player,estimatedLapTime=None),
+                   dict(player,player=False,carClass="Hyper",estimatedLapTime=90),
+                   dict(player,player=False,estimatedLapTime=120)])==7.5
+for invalid in (None,[],{},[None],["loading"]):
+    assert setup(rows=invalid) is None
+print("PASS cold menu REST fallback, lap cap, unavailable data, class and phase filters")

@@ -4,7 +4,7 @@ from classboard import Board, sample_board, read_board, LapFlashes
 from damage import DamageFeed, Benchmarks
 from proximity import Clearance, scan
 from stint import reach, Reach, RangeNotice
-from grid import GridPlan, before_green, garage_race, usable_pace
+from grid import GridPlan, before_green, garage_player, garage_race, projected_laps, usable_pace
 from statistics import median
 from collections import deque
 import math
@@ -240,17 +240,12 @@ class LapCounter:
         pace = next((p for p in (qualifying, best, car.mEstimatedLapTime)
                      if usable_pace(p, info.mLapDist)), None)
         if not pace and h is not None:
-            group = (h.lmuScorVeh(n) for n in range(min(info.mNumVehicles, 128)))
+            group = (h.lmuScorVeh(n) for n in range(min(info.mNumVehicles, 104)))
             peers = [c.mEstimatedLapTime for c in group if c.mVehicleClass==car.mVehicleClass
                      and usable_pace(c.mEstimatedLapTime, info.mLapDist)]
             if peers:
                 pace = median(peers)
-        target = limit or None
-        if pace and 1 < duration < 3600000:
-            projection = duration / pace
-            if not limit or projection < limit:
-                target = math.floor(projection*10 + .5 + 1e-9)/10
-        return target
+        return projected_laps(duration,limit,pace)
 
     def update(self, now, h, info, car, completed, remain, limit, last, best, grid=None):
         timed = 0 < info.mEndET < 3600000
@@ -376,6 +371,7 @@ class Reader:
         self.damage = DamageFeed()
         self.grid = GridPlan()
         self.setup_laps = None
+        self.on_track = False
         self.grid_total = None
         self.notice = RangeNotice()
         self.range_key = self.consumption_key = None
@@ -426,13 +422,22 @@ class Reader:
     def sample(self, now):
         h = self.h
         i, s, v = h.lmuScorInfo, h.lmuScorVeh(), h.lmuTeleVeh()
-        grid = (self.grid.sample(now,self.damage.worker,i,s)
-                if self.mirror or (self.badge and garage_race(i,s)) else None)
+        # Only the setup projection may use a scoring row before telemetry sync.
+        # Never substitute it for the paired live data used by the driving HUD.
+        player = garage_player(h,i,s) if self.badge else s
+        in_setup = self.badge and garage_race(i,player)
+        if self.mirror or in_setup:
+            grid = self.grid.sample(now,self.damage.worker,i,player)
+        else:
+            # A second event can use the same car and track with a new duration.
+            if self.grid.key is not None:
+                self.grid = GridPlan()
+            grid = None
         self.setup_laps = None
-        if self.badge and grid and grid[0] and garage_race(i,s):
+        if in_setup and grid and grid[0]:
             # Menu mEndET may be a five-second placeholder. Wait for the
             # event duration or lap cap confirmed by LMU for this circuit.
-            target = self.counter.projection(h,i,s,0,s.mBestLapTime,grid)
+            target = self.counter.projection(h,i,player,0,player.mBestLapTime,grid)
             if target and target>0:
                 self.setup_laps = target
         et = self.timing.elapsed()
@@ -443,13 +448,14 @@ class Reader:
             self.changed = now
         self.clock = et
         cost_key=(i.mTrackName,round(i.mLapDist,1),v.mVehicleModel,s.mVehicleClass) if self.mirror else None
-        if v.mID != s.mID or not driving(
+        self.on_track = v.mID == s.mID and driving(
             i,
             s,
             self.state.active(),
             self.state.paused(),
             self.changed is not None and now - self.changed < 0.42,
-        ):
+        )
+        if not self.on_track:
             self.history.clear()
             self.shift.gear=0
             if self.mirror and v.mID==s.mID and s.mIsPlayer and i.mLapDist>0 and v.mVehicleModel:
@@ -560,7 +566,7 @@ class Reader:
             estimate=reach(finish_lap,completed_laps,progress,(full,full_energy),(fl,el),
                            has_ve,self.damage.targets,(fuel,energy),tank,s.mPitState,
                            lap_cap=maximum if maximum>1 else 0)
-            # Only the gauge icons remain. No pre-race text or notice timers.
+            # Use the same debounced shortfall as the gauges, until green.
             light,_=self.notice.update(now,estimate,prestart=False,visible=self.allow_notice)
         prev = None
         if sec == 0 and 0 < current < 5 and 0 < s.mLastSector1 < s.mLastSector2 < last:
@@ -621,5 +627,6 @@ class Reader:
             lights=self.switch.headlights(),
             **self.drive_data(now,et,v),
             finish_range=estimate, range_light=light,
+            range_message=light if before_green(i) else "",
             sides=scan(h,i,s,v,self.clearance) if self.sense else None,
         )

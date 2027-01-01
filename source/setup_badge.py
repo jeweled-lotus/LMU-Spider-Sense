@@ -1,11 +1,13 @@
 # GPL-3.0-or-later
 """Small click-through estimate beside the Virtual Energy heading in Basic setup."""
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from PySide6.QtCore import QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath
 from PySide6.QtWidgets import QApplication, QWidget
 from panels import face
+from grid import setup_from_watch
 
 
 def setup_rect(area,left,top,width,height):
@@ -109,9 +111,31 @@ class SetupBadge(QWidget):
         self.setWindowTitle("Spider Sense · Setup")
         self.label=""
         self.next_check=0.
+        self.worker = self.pending = self.fallback = None
+        self.next_fetch = 0.
+
+    def reset_lookup(self):
+        if self.worker:
+            self.worker.shutdown(wait=False, cancel_futures=True)
+            self.worker = self.pending = self.fallback = None
+            self.next_fetch = 0.
+
+    def lookup(self, now):
+        # Only a confirmed setup page without a usable shared-memory estimate
+        # needs a worker. Discard its data as soon as the tab or session closes.
+        if self.worker is None:
+            self.worker = ThreadPoolExecutor(1, thread_name_prefix="LMU-setup")
+        if self.pending and self.pending.done():
+            self.fallback = self.pending.result()
+            self.pending = None
+            self.next_fetch = now + (3. if self.fallback else .8)
+        if not self.pending and now >= self.next_fetch:
+            self.pending = self.worker.submit(setup_from_watch)
+        return self.fallback
 
     def sync(self,area,laps,lang,now):
-        if not laps or not area:
+        if not area:
+            self.reset_lookup()
             self.next_check=0.
             self.hide()
             return
@@ -120,6 +144,14 @@ class SetupBadge(QWidget):
         self.next_check=now+.18
         edge=find_setup(area)
         if edge is None:
+            self.reset_lookup()
+            self.hide()
+            return
+        if laps:
+            self.reset_lookup()
+        else:
+            laps=self.lookup(now)
+        if not laps:
             self.hide()
             return
         label=badge_text(laps,lang)
