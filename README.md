@@ -4,17 +4,19 @@
 
 [简体中文](README.zh-CN.md) · [Download for Windows](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [Bilibili](https://space.bilibili.com/2736068) · [YouTube](https://www.youtube.com/@jeweled-lotus)
 
-Watch the bottom right before the blue car comes into view. That soft white glow is Spider Sense. It follows nearby cars along the edges of your screen in **Le Mans Ultimate**. You can keep your eyes on the braking point and still pick up a move on your inside.
+**Feel the cars around you in Le Mans Ultimate.**
 
-![A white cue appears at the lower right before the blue car passes](assets/blind-spot-en.gif)
+Side by side through a corner, you can see the apex but the car beside you is often outside the frame. Spider Sense uses soft light in your peripheral vision to give that car a presence, even on a single screen.
 
-### Read the light
+![Full cockpit view of the pack braking into the first chicane at Monza](monza.gif)
 
-A car closing from behind lights up the bottom edge. As it pulls out to pass, the glow slides toward that side and climbs as the cars draw level. Both edges can light up at once. There are no audio alerts.
+### A sense of space
 
-![Onboard footage of the glow moving from the bottom edge to the right](assets/rear-to-side.gif)
+The glow moves with the cars around you. It spreads as the gap narrows and fades as the space opens up. When you're boxed in, you can feel it on both sides without looking away from the track.
 
-Only the white edge light is Spider Sense. The small colored radar in the center is part of LMU. The cue uses estimated positions and switches off in qualifying to avoid ghost cars. Keep checking your mirrors. A dark edge does not guarantee a clear lane.
+![Light moving naturally around the edges of the cockpit view](assets/rear-to-side.gif)
+
+Use your mirrors and radar to judge position and clearance. The light is a silent effect based on estimated positions. It switches off in qualifying to avoid ghost cars. The colored radar in the footage is part of LMU.
 
 ### Get started
 
