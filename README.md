@@ -1,49 +1,58 @@
-<img src="assets/spider.png" width="72" alt="">
+<img src="assets/spider.png" width="64" alt="">
 
-# LMU Spider Sense
+# LMU 蜘蛛感应<br>LMU Spider Sense
 
-[简体中文](README.zh-CN.md) · [Download for Windows](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [Bilibili](https://space.bilibili.com/2736068) · [YouTube](https://www.youtube.com/@jeweled-lotus)
+[下载 Windows 64 位安装包](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [中文演示](https://www.bilibili.com/video/BV1oe2vzfEGs/)<br>
+[Download for Windows x64](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [English demo](https://youtu.be/cYLbEZs0Bzg)
 
-**Feel the cars around you in Le Mans Ultimate.**
+在《勒芒终极赛》中，屏幕边缘的白光随车距变化，让你用余光感受到身边的车。<br>
+In Le Mans Ultimate, a white glow at the screen edges grows as cars get closer, so you can sense them in your peripheral vision.
 
-Side by side through a corner, you can see the apex but the car beside you is often outside the frame. Spider Sense uses soft light in your peripheral vision to give that car a presence, even on a single screen.
+![蒙扎一号弯并排入弯 / Side by side at Monza](monza.gif)
 
-![Full cockpit view of the pack braking into the first chicane at Monza](monza.gif)
+判断车距请看后视镜或雷达。排位赛自动关闭蜘蛛感应。<br>
+Use your mirrors or radar to judge gaps. Spider Sense turns off in qualifying.
 
-### A sense of space
+![白光随车辆移动 / The glow moves with nearby cars](assets/rear-to-side.gif)
 
-The glow moves with the cars around you. It spreads as the gap narrows and fades as the space opens up. When you're boxed in, you can feel it on both sides without looking away from the track.
+## 使用方法<br>Setup
 
-![Light moving naturally around the edges of the cockpit view](assets/rear-to-side.gif)
+1. 运行安装包，无需另装 TinyPedal。<br>
+   Run the installer. No separate TinyPedal installation is needed.
+2. 将游戏设为无边框或窗口模式。<br>
+   Run LMU in borderless or windowed mode.
+3. 右键托盘图标开关功能，点 **English/中文** 切换语言。<br>
+   Right-click the tray icon to toggle features or switch languages with **English/中文**.
 
-Use your mirrors and radar to judge position and clearance. The light is a silent effect based on estimated positions. It switches off in qualifying to avoid ghost cars. The colored radar in the footage is part of LMU.
+默认开启蜘蛛感应和油刹曲线。<br>
+Spider Sense and Input Trace are on by default.
 
-### Get started
+### 油刹曲线<br>Input Trace
 
-1. On 64-bit Windows, run **[LMU-Spider-Sense-2.0-Setup.exe](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest)** from Releases. TinyPedal is not required as a separate install.
-2. Run LMU in a borderless or windowed display mode.
-3. Right-click the spider in the system tray. **English/中文** switches languages in one click. English is the default.
+油门、刹车、转向、挡位、车速、转速<br>
+Throttle, brake, steering, gear, speed and RPM
 
-Spider Sense and Input Trace start enabled. You can turn off Input Trace to keep your existing HUD. By default the app tries to sit below other desktop overlays. This setting cannot change the order of in-game graphics.
+![油刹曲线 / Input Trace](assets/input-trace.gif)
 
-### Input Trace
+### 后视镜 HUD<br>Mirror HUD
 
-Check throttle and brake overlap, steering, gear, speed and RPM. Uncheck **Lock positions** in the tray menu to move the panel, then confirm at the top of your screen.
+同组排名、圈速、剩余时间、轮胎、车损、油电续航<br>
+Class standings, lap times, session clock, tyres, damage and estimated range
 
-![Input Trace during braking](assets/input-trace.gif)
+![后视镜 HUD / Mirror HUD](assets/mirror.gif)
 
-### Mirror HUD
+### 预计圈数<br>Estimated Laps
 
-Optional. Class standings, lap times, session clock, tyre wear, damage and estimated fuel and energy range around your virtual mirror.
+在车辆调校页显示预计圈数，方便赛前备油。<br>
+See the estimated lap count on the setup screen to plan your fuel load.
 
-![Mirror HUD during the run to turn one](assets/mirror.gif)
+### 致谢<br>Credits
 
-**Estimated Laps** is an independent option on the setup screen. A timed race projected at 5.4 laps can take six laps to finish.
+基于 [TinyPedal 2.54.0](https://github.com/TinyPedal/TinyPedal)。感谢 Xiang (S.Victor)、所有贡献者和 GPT6.3Astra。<br>
+Based on [TinyPedal 2.54.0](https://github.com/TinyPedal/TinyPedal). Thanks to Xiang (S.Victor), all TinyPedal contributors and GPT6.3Astra.
 
-### Source and credits
+非官方社区改版，与 Studio 397 和 TinyPedal 官方无隶属关系。<br>
+An independent community mod, unaffiliated with Studio 397 or TinyPedal.
 
-Based on [TinyPedal 2.54.0](https://github.com/TinyPedal/TinyPedal). Thank you to Xiang (S.Victor) and all the TinyPedal contributors, and to GPT6.3Astra for helping make this idea possible.
-
-[Source and build steps](source/README.md#build-and-test) · [Contributors](source/docs/contributors.md) · [GPL-3.0-or-later](LICENSE.txt)
-
-An independent community modification. Unaffiliated with Studio 397 or TinyPedal. The installer includes the corresponding source and third-party notices.
+[源码与构建](source/README.md#build-and-test) · [贡献者](source/docs/contributors.md) · [许可证](LICENSE.txt)<br>
+[Source and build instructions](source/README.md#build-and-test) · [Contributors](source/docs/contributors.md) · [GPL-3.0-or-later](LICENSE.txt)
