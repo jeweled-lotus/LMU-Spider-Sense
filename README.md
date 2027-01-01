@@ -2,8 +2,8 @@
 
 # LMU Spider Sense
 
-[下载 Windows 64 位安装包](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [中文演示](https://www.bilibili.com/video/BV1oe2vzfEGs/)<br>
-[Download for Windows x64](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest) · [English demo](https://youtu.be/cYLbEZs0Bzg)
+[下载免安装版 · Windows 64 位](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest/download/LMU-Spider-Sense.exe) · [中文演示](https://www.bilibili.com/video/BV1oe2vzfEGs/)<br>
+[Download portable EXE · Windows x64](https://github.com/jeweled-lotus/LMU-Spider-Sense/releases/latest/download/LMU-Spider-Sense.exe) · [English demo](https://youtu.be/cYLbEZs0Bzg)
 
 在《勒芒终极赛》中，屏幕边缘的白光随车距变化，让你用余光感受到身边的车。<br>
 In Le Mans Ultimate, a white glow at the screen edges grows as cars get closer, so you can sense them in your peripheral vision.
@@ -11,6 +11,12 @@ In Le Mans Ultimate, a white glow at the screen edges grows as cars get closer, 
 ![白光随车辆移动 / The glow moves with nearby cars](assets/rear-to-side.gif)
 
 ## 使用方法<br>Setup
+
+双击 `LMU-Spider-Sense.exe` 运行。更新时先从托盘退出，再用新版替换原文件，设置会保留。<br>
+Run `LMU-Spider-Sense.exe` directly. To update, quit from the tray and replace the EXE. Your settings are kept.
+
+从安装版切换时，先退出并卸载旧版。如需开机启动，请在免安装版里重新勾选。<br>
+Switching from the installer? Quit and uninstall the old version first. Re-enable **Start with Windows** if needed.
 
 1. 可与 TinyPedal 同时运行，也可将蜘蛛感应置于 TinyPedal 下方。<br>
    Spider Sense can run alongside TinyPedal and appear behind its overlays.
@@ -34,12 +40,15 @@ Throttle, brake, steering, gear, speed and RPM
 同组排名、圈速、剩余时间、轮胎、车损、油电续航<br>
 Class standings, lap times, session clock, tyres, damage and estimated range
 
+一箱油能跑完的比赛，预计燃油或能量不足时，后视镜会提示到发车绿灯亮起。<br>
+In races that fit on one tank, the mirror warns of a fuel or energy shortfall until the green flag.
+
 ![后视镜 HUD / Mirror HUD](assets/mirror.gif)
 
 ### 预计圈数<br>Estimated Laps
 
-在车辆调校页显示预计圈数，方便赛前备油。<br>
-See the estimated lap count on the setup screen to plan your fuel load.
+赛前打开「车辆调校 → 基础」，在「虚拟能量」旁查看预计圈数。<br>
+Before the race, open the Basic setup tab to see estimated laps next to Virtual Energy.
 
 ### 致谢<br>Credits
 
